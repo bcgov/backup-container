@@ -85,6 +85,7 @@ function restoreDatabase(){
 
 function runBackups(){
   (
+    local backupStatus=0
     echoBlue "\nStarting backup process ..."
     databases=$(readConf)
     backupDir=$(createBackupFolder)
@@ -109,12 +110,14 @@ function runBackups(){
           ftpBackup "${filename}"
           pruneBackups "${backupDir}" "${database}"
         else
+          backupStatus=1
           logError "Failed to backup ${database}.${elapsedTime}"
         fi
       fi
     done
 
     listExistingBackups ${ROOT_BACKUP_DIR}
+    return "${backupStatus}"
   )
 }
 

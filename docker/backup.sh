@@ -19,7 +19,8 @@
 # ======================================================================================
 # Initialization:
 # --------------------------------------------------------------------------------------
-trap shutDown EXIT TERM
+trap shutDown EXIT
+trap 'exit 0' TERM
 
 # Load database plug-in based on the container type ...
 . ./backup.${CONTAINER_TYPE}.plugin > /dev/null 2>&1
@@ -92,12 +93,12 @@ shift $((OPTIND-1))
 # --------------------------------------------------------------------------------------
 case $(getMode) in
   ${ONCE})
-    runBackups
+    runBackups || exit $?
     echoGreen "Single backup run complete.\n"
     ;;
 
   ${SCHEDULED})
-    runBackups
+    runBackups || exit $?
     echoGreen "Scheduled backup run complete.\n"
     ;;
 

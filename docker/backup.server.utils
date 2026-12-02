@@ -33,7 +33,5 @@ function shutDown(){
     echo "Waiting for any background jobs to complete ..."
   fi
   wait
-
-  exit 0
 }
 # ======================================================================================
