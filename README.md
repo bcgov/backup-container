@@ -610,6 +610,17 @@ The backup container works on top of the base postgres image [here](./docker/Doc
 
 To use previous supported versions of postgres - V9 to V12, use the images from the [Prebuilt Container Images](#prebuilt-container-images)
 
+## PostgreSQL Tool Versions
+
+The Postgres image is based on `quay.io/fedora/postgresql-18:18`, but the PostgreSQL client tools (`pg_dump`, `pg_dumpall`, `psql`) and the local verification server are built from the upstream PostgreSQL 18.7 source in a build stage of the [Dockerfile](./docker/Dockerfile) and installed into `/usr/local`. The Fedora packages currently only provide 18.6, and dumps from a PostgreSQL 18.7 server contain `pg_attver` column options that older tools cannot restore (`ERROR: unrecognized parameter "pg_attver"`). Dumps are never filtered and restore errors are never ignored to work around this.
+
+- Supported sources: PostgreSQL 18.7 and earlier supported releases (for example 16 and 18.7 are covered by the regression test below).
+- Verification and restore use the same 18.7 server, so a backup of a database from a server newer than the bundled tools is not supported.
+- To move to a newer minor release, update `POSTGRESQL_VERSION` and `POSTGRESQL_SHA256` (from `https://ftp.postgresql.org/pub/source/v<version>/postgresql-<version>.tar.bz2.sha256`) in the Dockerfile. Remove the build stage once the base image ships a release at or above the version you need.
+- The tools run as any UID, including the arbitrary UID assigned by OpenShift.
+
+Check compatibility with populated data (an empty database does not trigger the issue) using `bash scripts/postgres-compat-test.sh`; see [DEVELOPER.md](./DEVELOPER.md#postgresql-version-compatibility-test).
+
 # Tip and Tricks
 
 Please refer to the [Tips and Tricks](./docs/TipsAndTricks.md) document for solutions to known issues.
