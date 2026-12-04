@@ -73,6 +73,21 @@ Smoke test passed.
 
 On a typical local development machine, the smoke test completes in roughly 20-30 seconds once the Docker stack is already running.
 
+## PostgreSQL version compatibility test
+
+`scripts/postgres-compat-test.sh` builds `docker/Dockerfile` (needs network access, the PostgreSQL 18.7 build takes several minutes), starts a source PostgreSQL container with synthetic populated data, then runs the image as an arbitrary UID (as OpenShift does) to:
+
+1. back up the source,
+2. run the stock `backup.sh -s -v all` verification and fail on any error,
+3. restore into the image's local server and compare row checksums, object ownership and sequence values with the source.
+
+```bash
+bash scripts/postgres-compat-test.sh                                   # PostgreSQL 18.7 source
+SOURCE_IMAGE=docker.io/library/postgres:16 bash scripts/postgres-compat-test.sh   # older source
+```
+
+Use `BACKUP_IMAGE` and `BUILD_IMAGE=0` to test an existing image. The test must use populated tables: PostgreSQL 18.7 `pg_attver` column options are only emitted for existing columns, so an empty-database check will not detect tools that are too old.
+
 ## Postgres
 
 Connect to the postgres container using the `dcon` alias noted above and create the database, schema, and sample data.
